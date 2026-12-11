@@ -1,0 +1,65 @@
+name: ChoutesOS kernels (private test build)
+
+# The kernels ChoutesOS Modern (choutesos-modern) and ChoutesOS LTS (choutesos-lts) with their NVIDIA
+# drivers, built here on GitHub for the owner's private test image. The packages are kept as workflow
+# artifacts for 14 days: no GitHub Release, no tag, nothing reaches the ChoutesOS package repository
+# (directive v12 §37: nothing is published before the owner approves the release).
+on:
+  push:
+    branches: [choutesos-next]
+    paths: ["builds/**", "fragments/**", "scripts/**", "TKG_COMMIT", "SNAPSHOT", "NVIDIA_*", ".github/workflows/choutesos-private.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: choutesos-private
+  cancel-in-progress: true
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        build: [v3, lts-v1]
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    steps:
+      - uses: actions/checkout@v4
+      - name: Free disk space
+        run: |
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /opt/hostedtoolcache /usr/local/share/boost
+          sudo docker image prune --all --force >/dev/null
+          df -h /
+      - name: Build ${{ matrix.build }}
+        run: |
+          docker run --rm -v "$PWD:/src" -e PKGREL=1 archlinux:base-devel /src/scripts/ci-inside.sh "${{ matrix.build }}"
+      - name: Checksums
+        run: |
+          cd out/${{ matrix.build }}
+          sudo chown -R "$USER" .
+          rm -rf nvidia-logs
+          sha256sum *.pkg.tar.zst > SHA256SUMS-${{ matrix.build }}
+          cat SHA256SUMS-${{ matrix.build }}
+      - uses: actions/upload-artifact@v4
+        with:
+          name: choutesos-kernel-${{ matrix.build }}
+          path: |
+            out/${{ matrix.build }}/*.pkg.tar.zst
+            out/${{ matrix.build }}/SHA256SUMS-*
+            out/${{ matrix.build }}/config-*
+            out/${{ matrix.build }}/nvidia-*.txt
+          retention-days: 14
+          compression-level: 0
+          if-no-files-found: error
+      - name: Secure Boot test (kernels and GRUB signed and verified with a throw-away key)
+        run: docker run --rm -v "$PWD:/src" archlinux:base-devel bash /src/scripts/sbtest.sh /src/out/${{ matrix.build }}
+      - uses: actions/upload-artifact@v4
+        if: failure()
+        with:
+          name: logs-${{ matrix.build }}
+          path: |
+            out/${{ matrix.build }}/logs-*.tar.gz
+            work/*/linux-tkg/logs
+          if-no-files-found: ignore

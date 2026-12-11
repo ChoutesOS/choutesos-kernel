@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds the NVIDIA drivers for one Choutes Project kernel, right after that kernel, with nvidia-all
+# Builds the NVIDIA drivers for one ChoutesOS kernel, right after that kernel, with nvidia-all
 # by Frogging-Family (pinned in NVIDIA_COMMIT; the series are in NVIDIA_SERIES).
 #   scripts/nvidia.sh BUILD OUT KEYDIR
 #     BUILD   v3 or lts-v1
@@ -57,7 +57,7 @@ grep -v '^#' "$ROOT/NVIDIA_SERIES" | while read -r series kind; do
   # Every answer is given here, so that the build never stops to ask.
   cat >> "$W/customization.cfg" <<EOF
 
-# ---- Choutes Project ($BUILD) ----
+# ---- ChoutesOS ($BUILD) ----
 _EXT_CONFIG_PATH=""
 _driver_branch="regular"
 _driver_version="$version"

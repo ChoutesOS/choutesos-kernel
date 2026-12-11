@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Fails when a built kernel is not what Choutes Project promises.
+# Fails when a built kernel is not what ChoutesOS promises.
 #   scripts/verify-config.sh BUILD OUT
 # Checks the kernel configuration (EEVDF, 1000 Hz, full preemption, Clang ThinLTO, sched-ext,
 # NTsync, MGLRU, BBR, module signing and the keyrings of Secure Boot) and the processor target
@@ -38,6 +38,18 @@ want "CONFIG_SECONDARY_TRUSTED_KEYRING=y"
 want "CONFIG_INTEGRITY_PLATFORM_KEYRING=y"
 want "CONFIG_INTEGRITY_MACHINE_KEYRING=y"
 want "CONFIG_LOAD_UEFI_KEYS=y"
+# Android apps (Waydroid, directive v12 §12.2) need the binder of the kernel (C or Rust).
+if grep -qE "^CONFIG_ANDROID_BINDER_IPC(_RUST)?=y" "$cfg"; then echo "ok    Android binder (Waydroid)"; else echo "FAIL  no Android binder"; fail=1; fi
+# ChoutesOS (directive v12 §43.1): the kernel release names its track, so that the two kernels never
+# share a modules folder; checked in the built package.
+pkgbase="$(sed -n 's/^_custom_pkgbase="\(.*\)"$/\1/p' "$OUT/choutes-$BUILD.cfg" | tail -n 1)"
+kpkg="$(ls "$OUT/$pkgbase"-[0-9]*.pkg.tar.zst 2>/dev/null | head -n 1)"
+listing="$( [ -n "$kpkg" ] && bsdtar -tf "$kpkg" 2>/dev/null )"
+if grep -qE "^usr/lib/modules/[^/]+-$pkgbase/pkgbase\$" <<<"$listing"; then
+  echo "ok    kernel release ends with -$pkgbase"
+else
+  echo "FAIL  kernel release of $pkgbase does not end with -$pkgbase"; fail=1
+fi
 want "CONFIG_LOCK_DOWN_KERNEL_FORCE_NONE=y"
 grep -q "^CONFIG_SCHED_BORE=y\|^CONFIG_SCHED_ALT=y\|^CONFIG_SCHED_PDS=y\|^CONFIG_SCHED_BMQ=y" "$cfg" \
   && { echo "FAIL  another scheduler than EEVDF"; fail=1; } || echo "ok    EEVDF (no other scheduler)"

@@ -1,4 +1,4 @@
-# Choutes Project config fragment (applied by linux-tkg after its own settings).
+# ChoutesOS config fragment (applied by linux-tkg after its own settings).
 # Full preemption and 1000 Hz, also on the long-term series.
 CONFIG_PREEMPT=y
 # CONFIG_PREEMPT_VOLUNTARY is not set
@@ -19,7 +19,7 @@ CONFIG_LRU_GEN_ENABLED=y
 # BBR available and the default TCP congestion control.
 CONFIG_TCP_CONG_BBR=y
 CONFIG_DEFAULT_BBR=y
-# Secure Boot (Choutes Project 2026.12): the kernel is signed on each computer with its own Machine
+# Secure Boot (ChoutesOS 2026.12): the kernel is signed on each computer with its own Machine
 # Owner Key (shim). Its modules, and the NVIDIA modules built with it, are signed with the key of this
 # build; keys enrolled in shim (the machine keyring) are trusted too. The kernel is not locked down by
 # itself, so that nothing that works today stops working when Secure Boot is turned on.

@@ -1,23 +1,23 @@
-# linux-choutesproject
+# ChoutesOS kernels
 
-The kernels of [Choutes Project](https://choutes.com), built from
+The kernels of [ChoutesOS](https://choutes.com) (developed by Choutes Project), built from
 [linux-tkg](https://github.com/Frogging-Family/linux-tkg) by Frogging-Family.
 
 | Package | Series | Built for | Processors |
 |---|---|---|---|
-| `linux-choutesproject` | newest stable (7.3) | `x86-64-v3` | Intel Haswell and newer, AMD Ryzen and newer (AVX2, BMI2, FMA) |
-| `linux-choutesproject-lts` | long-term (6.18) | `x86-64` (v1) | every 64-bit x86 processor, including older ones without AVX2 |
+| `choutesos-modern` (ChoutesOS Modern) | newest stable (7.3) | `x86-64-v3` | Intel Haswell and newer, AMD Ryzen and newer (AVX2, BMI2, FMA) |
+| `choutesos-lts` (ChoutesOS LTS) | long-term (6.18) | `x86-64` (v1) | every 64-bit x86 processor, including older ones without AVX2 |
 
-Choutes Project picks the kernel that matches the processor. `linux-lts` from Arch Linux stays
-installed as a fallback in the boot menu.
+ChoutesOS picks the kernel that matches the processor; the kernel release ends with
+`-choutesos-modern` or `-choutesos-lts`, so the two never share a modules folder.
 
-## What is in it ("Choutes Project Sauce")
+## What is in it
 
 Every setting is in [`builds/`](builds) and [`fragments/`](fragments); nothing else is changed.
 
 - **Scheduler:** EEVDF, the scheduler of the Linux kernel itself.
 - **Timer and preemption:** 1000 Hz and full preemption.
-- **Compiler:** Clang with ThinLTO; `-O3` for `linux-choutesproject`, `-O2` for the long-term series (Clang `-O3` breaks the link of 6.18), for a fixed processor level. A build never targets the processor of the machine that builds it (no `native`).
+- **Compiler:** Clang with ThinLTO; `-O3` for `choutesos-modern`, `-O2` for the long-term series (Clang `-O3` breaks the link of 6.18), for a fixed processor level. A build never targets the processor of the machine that builds it (no `native`).
 - **Gaming:** NTsync (module `ntsync`) and Fsync for Wine and Proton.
 - **Scheduling and memory:** sched-ext, to change the scheduler at runtime with the scx tools; multi-generational LRU.
 - **Network:** BBR as the default TCP congestion control. This is BBR as it is in the Linux kernel, not BBRv3.
@@ -53,7 +53,7 @@ nothing that works without Secure Boot stops working with it.
 
 ## Build
 
-The packages are built by GitHub Actions ([`.github/workflows/build.yml`](.github/workflows/build.yml)). They are built in an Arch Linux container that uses the same fixed date of the Arch repositories as Choutes Project ([`SNAPSHOT`](SNAPSHOT)). The linux-tkg version is pinned in [`TKG_COMMIT`](TKG_COMMIT).
+The packages are built by GitHub Actions ([`.github/workflows/build.yml`](.github/workflows/build.yml)). They are built in an Arch Linux container that uses the same fixed date of the Arch repositories as ChoutesOS ([`SNAPSHOT`](SNAPSHOT)). The linux-tkg version is pinned in [`TKG_COMMIT`](TKG_COMMIT).
 
 ```
 scripts/build.sh v3        # or lts-v1

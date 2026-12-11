@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Builds one Choutes Project kernel with linux-tkg, then its NVIDIA drivers (scripts/nvidia.sh).
+# Builds one ChoutesOS kernel with linux-tkg, then its NVIDIA drivers (scripts/nvidia.sh).
 #   scripts/build.sh BUILD [OUT]
 #     BUILD  v3 or lts-v1 (a file in builds/)
 #     OUT    folder for the packages (default: out/BUILD)
