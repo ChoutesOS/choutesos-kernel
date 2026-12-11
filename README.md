@@ -1,6 +1,9 @@
-# linux-choutesproject
+# ChoutesOS kernels
 
-The kernels of [Choutes Project](https://choutes.com), built from
+> The packages of this branch are published under the names `linux-choutesproject` and
+> `linux-choutesproject-lts` (the names of the current ChoutesOS release).
+
+The kernels of [ChoutesOS](https://choutes.com), developed by Choutes Project, built from
 [linux-tkg](https://github.com/Frogging-Family/linux-tkg) by Frogging-Family.
 
 | Package | Series | Built for | Processors |
@@ -8,10 +11,10 @@ The kernels of [Choutes Project](https://choutes.com), built from
 | `linux-choutesproject` | newest stable (7.3) | `x86-64-v3` | Intel Haswell and newer, AMD Ryzen and newer (AVX2, BMI2, FMA) |
 | `linux-choutesproject-lts` | long-term (6.18) | `x86-64` (v1) | every 64-bit x86 processor, including older ones without AVX2 |
 
-Choutes Project picks the kernel that matches the processor. `linux-lts` from Arch Linux stays
+ChoutesOS picks the kernel that matches the processor. `linux-lts` from Arch Linux stays
 installed as a fallback in the boot menu.
 
-## What is in it ("Choutes Project Sauce")
+## What is in it
 
 Every setting is in [`builds/`](builds) and [`fragments/`](fragments); nothing else is changed.
 
@@ -53,7 +56,7 @@ nothing that works without Secure Boot stops working with it.
 
 ## Build
 
-The packages are built by GitHub Actions ([`.github/workflows/build.yml`](.github/workflows/build.yml)). They are built in an Arch Linux container that uses the same fixed date of the Arch repositories as Choutes Project ([`SNAPSHOT`](SNAPSHOT)). The linux-tkg version is pinned in [`TKG_COMMIT`](TKG_COMMIT).
+The packages are built by GitHub Actions ([`.github/workflows/build.yml`](.github/workflows/build.yml)). They are built in an Arch Linux container that uses the same fixed date of the Arch repositories as ChoutesOS ([`SNAPSHOT`](SNAPSHOT)). The linux-tkg version is pinned in [`TKG_COMMIT`](TKG_COMMIT).
 
 ```
 scripts/build.sh v3        # or lts-v1
@@ -61,7 +64,7 @@ scripts/build.sh v3        # or lts-v1
 
 [`scripts/verify-config.sh`](scripts/verify-config.sh) fails the build when one of these is missing: EEVDF, 1000 Hz, full preemption, Clang ThinLTO, sched-ext, NTsync, MGLRU, BBR, or the module signing and keyrings of Secure Boot. [`scripts/nvidia.sh`](scripts/nvidia.sh) fails it when an NVIDIA module is not signed. It also fails when the processor target is not exactly the one of the build.
 
-The packages in the releases of this repository are **unsigned build results**. Choutes Project signs them with its package key and publishes them in the `choutes` repository; install the kernels from there, not from these files.
+The packages in the releases of this repository are **unsigned build results**. Choutes Project signs them with its package key and publishes them in the ChoutesOS package repository (`choutes`); install the kernels from there, not from these files.
 
 ## Status
 
